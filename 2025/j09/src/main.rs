@@ -1,5 +1,6 @@
 mod inputs;
 
+use j09::trouve_retangle_max_inclus;
 use plotters::prelude::*;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -39,6 +40,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // Points
     chart.draw_series([Circle::new(points[1], 1, RED.filled())])?;
+
+    let solution = trouve_retangle_max_inclus(inputs::INPUT);
+    chart.draw_series([Rectangle::new(
+        [solution.0[0].as_tuple(), solution.0[1].as_tuple()],
+        RED.stroke_width(1),
+    )])?;
 
     root.present()?;
     Ok(())
