@@ -11,7 +11,7 @@ pub fn compte(input: &str) -> i32 {
     let mut paires: Vec<(i32, i32)> = comptes.into_iter().collect();
     paires.sort_by(|a, b| a.1.cmp(&b.1));
     println!("{paires:?}");
-    paires[0].0 * paires[1].0 * paires[2].0
+    paires.iter().take(3).map(|p| p.0).product()
 }
 
 #[cfg(test)]
