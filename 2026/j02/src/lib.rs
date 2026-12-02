@@ -1,21 +1,18 @@
 mod inputs;
 
-pub fn distance_simple(o: char, d: char) -> usize {
+pub fn distance(o: char, d: char) -> usize {
     let waypoints = "roygbv";
-    let po = match waypoints.find(o) {
-        Some(i) => i + 1,
-        None => 0,
+    let follow = match waypoints.split_once(o) {
+        Some((_, b)) => b,
+        None => waypoints,
     };
-    let reste = &waypoints[po..];
-    match reste.find(d) {
+    match follow.find(d) {
         Some(i) => i + 1,
-        None => reste.len() + distance_simple('0', d),
+        None => follow.len() + distance('0', d),
     }
 }
 
-pub fn distance(program: &str) -> usize {
-    let mut dist = 0;
-    let mut o = 'r';
+pub fn distances(program: &str) -> usize {
     let mut prog: Vec<_> = program.chars().collect();
     let order = "rvbgyo";
     prog.sort_by(|a, b| {
@@ -24,11 +21,8 @@ pub fn distance(program: &str) -> usize {
         pa.cmp(&pb)
     });
     println!("{prog:?}");
-    for c in prog {
-        dist += distance_simple(o, c);
-        o = c
-    }
-    dist
+    prog.insert(0, 'r');
+    prog.windows(2).map(|w| distance(w[0], w[1])).sum()
 }
 
 #[cfg(test)]
@@ -37,8 +31,8 @@ mod tests {
 
     #[test]
     fn it_works() {
-        assert_eq!(distance("o"), 1);
-        assert_eq!(distance("vrvbvg"), 33);
-        assert_eq!(distance(inputs::INPUT), 5713);
+        assert_eq!(distances("o"), 1);
+        assert_eq!(distances("vrvbvg"), 33);
+        assert_eq!(distances(inputs::INPUT), 5713);
     }
 }

@@ -5,11 +5,12 @@ pub fn compte(input: &str) -> i32 {
     let comptes = input.split('\n')
         .map(|id| id.parse::<i32>().unwrap())
         .fold(HashMap::new(), |mut acc, c| {
-        *acc.entry(c).or_insert(0) += 1;
-        acc
-    });
+            *acc.entry(c).or_insert(0) += 1;
+            acc
+        },
+    );
     let mut paires: Vec<(i32, i32)> = comptes.into_iter().collect();
-    paires.sort_by(|a, b| a.1.cmp(&b.1));
+    paires.sort_by_key(|a| a.1);
     println!("{paires:?}");
     paires.iter().take(3).map(|p| p.0).product()
 }
