@@ -16,7 +16,15 @@ pub fn distance_simple(o: char, d: char) -> usize {
 pub fn distance(program: &str) -> usize {
     let mut dist = 0;
     let mut o = 'r';
-    for c in program.chars() {
+    let mut prog: Vec<_> = program.chars().collect();
+    let order = "rvbgyo";
+    prog.sort_by(|a, b| {
+        let pa = order.find(*a).unwrap();
+        let pb = order.find(*b).unwrap();
+        pa.cmp(&pb)
+    });
+    println!("{prog:?}");
+    for c in prog {
         dist += distance_simple(o, c);
         o = c
     }
@@ -30,9 +38,7 @@ mod tests {
     #[test]
     fn it_works() {
         assert_eq!(distance("o"), 1);
-        assert_eq!(distance("oygbv"), 5);
-        assert_eq!(distance("roygbv"), 11);
-        assert_eq!(distance("vbgyor"), 30);
-        assert_eq!(distance(inputs::INPUT), 3564);
+        assert_eq!(distance("vrvbvg"), 33);
+        assert_eq!(distance(inputs::INPUT), 5713);
     }
 }
