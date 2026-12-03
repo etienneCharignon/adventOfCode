@@ -1,45 +1,63 @@
 mod inputs;
+use std::collections::HashSet;
+
 use itertools::Itertools;
 
-pub fn read(forest: &str) -> Vec<Vec<usize>> {
+pub fn read(forest: &str) -> Vec<(i32, i32)> {
     forest
         .lines()
-        .map(|r| {
-            r.chars()
+        .enumerate()
+        .flat_map(|(r, line)| {
+            line.chars()
                 .enumerate()
                 .filter(|(_, c)| *c == '#')
-                .map(|(i, _)| i)
-                .collect()
+                .map(|(i, _)| (r as i32, i as i32))
+                .collect::<Vec<_>>()
         })
-        .collect()
+        .collect::<Vec<_>>()
 }
 
-pub fn is_squar(r: usize, a: &usize, b: &usize, trees: &Vec<Vec<usize>>) -> usize {
-    let distance = b - a;
-    if (r + distance < trees.len()
-        && trees[r + distance].contains(a)
-        && trees[r + distance].contains(b))
-    {
-        1
+pub fn dist(a: &(i32, i32), b: &(i32, i32)) -> (i32, i32) {
+    (b.0 - a.0, b.1 - a.1)
+}
+
+pub fn rotate(d: (i32, i32)) -> (i32, i32) {
+    (-d.1, d.0)
+}
+
+pub fn add(a: &(i32, i32), b: &(i32, i32)) -> (i32, i32) {
+    (a.0 + b.0, a.1 + b.1)
+}
+
+pub fn is_squar(a: &(i32, i32), b: &(i32, i32), trees: &[(i32, i32)]) -> Option<Vec<(i32, i32)>> {
+    let distance = rotate(dist(a, b));
+    // println!("dist = {distance:?}");
+    let c = add(a, &distance);
+    let d = add(b, &distance);
+    if trees.contains(&c) && trees.contains(&d) {
+        let mut squar = vec![*a, *b, c, d];
+        squar.sort();
+        Some(squar)
     } else {
-        0
+        None
     }
 }
 
 pub fn count_squars(forest: &str) -> usize {
-    let line_positions = read(forest);
-    println!("{line_positions:?}");
-    line_positions
-        .clone()
-        .iter()
-        .enumerate()
-        .map(|(r, line)| {
-            line.iter()
-                .tuple_combinations()
-                .map(|(a, b)| is_squar(r, a, b, &line_positions))
-                .sum::<usize>()
-        })
-        .sum()
+    let trees = read(forest);
+    println!("{trees:?}");
+    let mut squars = HashSet::new();
+    for (a, b) in trees.clone().iter().tuple_combinations() {
+        // println!("{a:?},{b:?}");
+        match is_squar(a, b, &trees) {
+            Some(s) => {
+                // println!("trouvé : {s:?}");
+                squars.insert(s)
+            }
+            None => false,
+        };
+    }
+    squars.len()
 }
 
 #[cfg(test)]
@@ -48,8 +66,10 @@ mod tests {
 
     #[test]
     fn it_works() {
-        assert_eq!(count_squars(inputs::EXAMPLE), 1);
-        assert_eq!(count_squars(inputs::EXAMPLE5), 5);
-        assert_eq!(count_squars(inputs::INPUT), 300);
+        assert_eq!(count_squars(inputs::EXAMPLE5), 1);
+        println!("next");
+        assert_eq!(count_squars(inputs::EXAMPLE1), 1);
+        assert_eq!(count_squars(inputs::EXAMPLE), 6);
+        assert_eq!(count_squars(inputs::INPUT), 1219);
     }
 }
