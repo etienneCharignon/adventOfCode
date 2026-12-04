@@ -29,7 +29,11 @@ pub fn add(a: &(i32, i32), b: &(i32, i32)) -> (i32, i32) {
     (a.0 + b.0, a.1 + b.1)
 }
 
-pub fn is_squar(a: &(i32, i32), b: &(i32, i32), trees: &[(i32, i32)]) -> Option<Vec<(i32, i32)>> {
+pub fn is_squar(
+    a: &(i32, i32),
+    b: &(i32, i32),
+    trees: &HashSet<(i32, i32)>,
+) -> Option<Vec<(i32, i32)>> {
     let distance = rotate(dist(a, b));
     // println!("dist = {distance:?}");
     let c = add(a, &distance);
@@ -44,7 +48,7 @@ pub fn is_squar(a: &(i32, i32), b: &(i32, i32), trees: &[(i32, i32)]) -> Option<
 }
 
 pub fn count_squars(forest: &str) -> usize {
-    let trees = read(forest);
+    let trees = HashSet::from_iter(read(forest));
     println!("{trees:?}");
     let mut squars = HashSet::new();
     for (a, b) in trees.clone().iter().tuple_combinations() {
