@@ -16,18 +16,10 @@ pub fn matches(instructions: &[char], barcode: &[char]) -> bool {
     true
 }
 
-pub fn extends(liste: &[char], n: usize) -> Vec<char> {
-    let mut res: Vec<_> = liste.to_vec();
-    while res.len() < n {
-        res.extend_from_slice(liste);
-    }
-    res
-}
-
 pub fn find_instructions(possibles: &[char], barcode: &[char]) -> Vec<char> {
     for n in 1..=barcode.len() {
         for candidate in std::iter::repeat_n(possibles.to_vec(), n).multi_cartesian_product() {
-            println!("{candidate:?}");
+            // println!("{candidate:?}");
             if matches(&candidate, barcode) {
                 return candidate.to_vec();
             }
@@ -36,7 +28,7 @@ pub fn find_instructions(possibles: &[char], barcode: &[char]) -> Vec<char> {
     panic!("aucune instruction trouvée pour {barcode:?}");
 }
 
-pub fn count_instructions(str: &str) -> usize {
+pub fn count_instructions(str: &str) -> Vec<char> {
     let barcode: Vec<_> = str.chars().collect();
     let possibles: Vec<_> = barcode
         .clone()
@@ -45,9 +37,9 @@ pub fn count_instructions(str: &str) -> usize {
         .unique()
         .collect();
     if possibles.len() == 0 {
-        1
+        vec![barcode[0]]
     } else {
-        find_instructions(&possibles, &barcode).len()
+        find_instructions(&possibles, &barcode)
     }
 }
 
@@ -55,11 +47,24 @@ pub fn count_all_instructions(barecodes: &str) -> usize {
     barecodes
         .lines()
         .map(|barecode| {
-            let count = count_instructions(barecode);
-            println!("{barecode:?}{count}");
-            count
+            let instruction = count_instructions(barecode);
+            println!("{barecode:?}{instruction:?}");
+            instruction.len()
         })
         .sum()
+}
+
+pub fn count_one_barecode(barecodes: &str) -> usize {
+    let line = barecodes.lines().collect::<Vec<_>>().concat();
+    let instructions: Vec<_> = barecodes
+        .lines()
+        .map(|barecode| {
+            let instruction = count_instructions(barecode);
+            instruction.iter().collect::<String>()
+        })
+        .collect();
+    println!("{line:?}\n{instructions:?}");
+    0
 }
 
 #[cfg(test)]
@@ -83,5 +88,11 @@ mod tests {
     fn it_works() {
         assert_eq!(count_all_instructions(inputs::EXAMPLE), 16);
         assert_eq!(count_all_instructions(inputs::INPUT), 7964);
+    }
+
+    #[test]
+    fn it_works_part_2() {
+        assert_eq!(count_one_barecode(inputs::EXAMPLE2), 16);
+        assert_eq!(count_one_barecode(inputs::INPUT), 7964);
     }
 }
