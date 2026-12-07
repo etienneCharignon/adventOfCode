@@ -1,7 +1,5 @@
 mod inputs;
-use std::collections::HashMap;
-use std::mem;
-use std::{collections::HashSet, fmt::Display};
+use std::collections::HashSet;
 
 use itertools::Itertools;
 
@@ -58,46 +56,26 @@ pub fn sum_numbers_p1(inputs: &str) -> usize {
         .sum()
 }
 
-pub fn find_numbers(
-    display: usize,
-    pressed: Vec<&str>,
-    buttons: &[&str],
-    found: HashSet<usize>,
-    memo: &mut HashMap<usize, HashSet<usize>>,
-) -> HashSet<usize> {
-    if memo.contains_key(&display) {
-        return memo.get(&display).unwrap().clone();
+pub fn find_numbers(buttons: Vec<&str>) -> HashSet<usize> {
+    let mut reachabled: HashSet<usize> = HashSet::new();
+    let mut discovered = HashSet::new();
+    discovered.insert(0);
+    while let Some(&display) = discovered.iter().next() {
+        discovered.remove(&display);
+        reachabled.insert(display);
+        for button in &buttons {
+            let new_display = push(button, &display);
+            if !reachabled.contains(&new_display) {
+                discovered.insert(new_display);
+            }
+        }
     }
-    let n = pressed.len();
-    if n < 3 {
-        println!("{n}: {pressed:?}\n{found:?}\n");
-    }
-    let mut all_found = HashSet::new();
-    for button in buttons {
-        let mut new_pressed = pressed.clone();
-        new_pressed.push(button);
-        // let display = calcul(&new_pressed);
-        let new_display = push(button, &display);
-
-        let branch_found = if found.contains(&new_display) || n == 2000 {
-            found.clone()
-        } else {
-            let mut new_found = found.clone();
-            new_found.insert(new_display);
-            find_numbers(new_display, new_pressed, buttons, new_found, memo)
-        };
-        memo.insert(display, branch_found.clone());
-        all_found.extend(branch_found);
-    }
-    all_found
+    reachabled
 }
 
 pub fn sum_numbers_p2(inputs: &str) -> usize {
     let buttons: Vec<&str> = inputs.split_whitespace().collect();
-    let mut memo = HashMap::<usize, HashSet<usize>>::new();
-    find_numbers(0, vec![], &buttons, HashSet::new(), &mut memo)
-        .iter()
-        .sum()
+    find_numbers(buttons).iter().sum()
 }
 
 #[cfg(test)]
@@ -113,6 +91,6 @@ mod tests {
     #[test]
     fn it_works_p2() {
         assert_eq!(sum_numbers_p2(inputs::EXAMPLE), 35332647);
-        assert_eq!(sum_numbers_p2(inputs::INPUTS), 24710);
+        assert_eq!(sum_numbers_p2(inputs::INPUTS), 41211994);
     }
 }
