@@ -1,4 +1,6 @@
 mod inputs;
+use std::collections::HashMap;
+use std::mem;
 use std::{collections::HashSet, fmt::Display};
 
 use itertools::Itertools;
@@ -56,29 +58,46 @@ pub fn sum_numbers_p1(inputs: &str) -> usize {
         .sum()
 }
 
-pub fn find_numbers(pressed: Vec<&str>, buttons: &[&str], found: &mut HashSet<usize>) {
+pub fn find_numbers(
+    display: usize,
+    pressed: Vec<&str>,
+    buttons: &[&str],
+    found: HashSet<usize>,
+    memo: &mut HashMap<usize, HashSet<usize>>,
+) -> HashSet<usize> {
+    if memo.contains_key(&display) {
+        return memo.get(&display).unwrap().clone();
+    }
     let n = pressed.len();
-    if n == 2 {
+    if n < 3 {
         println!("{n}: {pressed:?}\n{found:?}\n");
     }
+    let mut all_found = HashSet::new();
     for button in buttons {
         let mut new_pressed = pressed.clone();
         new_pressed.push(button);
-        let display = calcul(&new_pressed);
-        if found.contains(&display) {
-            return;
+        // let display = calcul(&new_pressed);
+        let new_display = push(button, &display);
+
+        let branch_found = if found.contains(&new_display) || n == 2000 {
+            found.clone()
         } else {
-            found.insert(display);
-            find_numbers(new_pressed, buttons, found);
-        }
+            let mut new_found = found.clone();
+            new_found.insert(new_display);
+            find_numbers(new_display, new_pressed, buttons, new_found, memo)
+        };
+        memo.insert(display, branch_found.clone());
+        all_found.extend(branch_found);
     }
+    all_found
 }
 
 pub fn sum_numbers_p2(inputs: &str) -> usize {
     let buttons: Vec<&str> = inputs.split_whitespace().collect();
-    let mut found = HashSet::new();
-    find_numbers(vec![], &buttons, &mut found);
-    found.iter().sum()
+    let mut memo = HashMap::<usize, HashSet<usize>>::new();
+    find_numbers(0, vec![], &buttons, HashSet::new(), &mut memo)
+        .iter()
+        .sum()
 }
 
 #[cfg(test)]
